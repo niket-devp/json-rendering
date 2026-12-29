@@ -16,7 +16,7 @@ export const data = [
   },
   {
     product: "Sugar",
-    quantity: 40,
+    quantity: 0,
     category: "Grocery",
   },
 ];
@@ -35,3 +35,18 @@ export const columns = [
       "label": "Category"
     }
   ];
+
+  export const filter = 
+  {
+      "fieldname": "Quantity Filter",
+      "label": "Quantity Filter",
+      "showLabel" : false,
+      "type": "radio",
+      "required": true,
+      "defaultValue": "in-stock",
+      "options": [
+        { "label": "In stock", "value": "in-stock" },
+        { "label": "Out of stock", "value": "out-of-stock" },
+        { "label": "below threshold", "value": "below threshold" }
+      ]
+}
