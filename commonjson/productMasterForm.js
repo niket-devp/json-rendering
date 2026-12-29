@@ -16,11 +16,11 @@ export const ProductMaster =  [
       "required": true
     },
     {
-      "fieldname": "category",
-      "label": "Category",
+      "fieldname": "mrp",
+      "label": "mrp",
       "showLabel" : true,
       "type": "select",
-      "placeholder": "Choose a category",
+      "placeholder": "Choose a mrp",
       "required": true,
       "options": [
         { "label": "healthcare", "value": "healthcare" },

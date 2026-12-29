@@ -1,6 +1,6 @@
 "use client";
 
-export default function CommonForm({ formJson, onClick, fieldData, OnChange }) {
+export default function CommonForm({ formJson, onClick, fieldData, OnChange, tableData, OnTableChange }) {
   const fields = formJson || [];
 
   function renderField(field) {
@@ -39,7 +39,7 @@ export default function CommonForm({ formJson, onClick, fieldData, OnChange }) {
                   checked={fieldData?.[field.fieldname] === option.value}
                   id={optionId}
                   name={field.fieldname}
-                  onChange={() => OnChange?.(field.fieldname, option.value)}
+                  onChange={(e) => OnChange?.(e, field, field.fieldname)}
                   required={field.required}
                   type="radio"
                   value={option.value}
@@ -95,6 +95,21 @@ export default function CommonForm({ formJson, onClick, fieldData, OnChange }) {
 
   return (
     <div>
+    
+      <div>
+        {tableData.map((row) => (
+          <div style={{ display: "flex" }}>
+              {row.map((cell) => (
+                <div style={{borderColor: "white",  borderWidth: "1px",borderStyle: "solid"}}>
+                    <input 
+                        type="text"
+                        placeholder={cell.key}
+                    />
+                </div>
+              ))}
+          </div>
+        ))}
+      </div>
       <div>
         {fields.map((field) => {
           return (

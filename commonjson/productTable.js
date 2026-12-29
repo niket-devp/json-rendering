@@ -2,22 +2,22 @@ export const data = [
   {
     product: "Mop",
     quantity: 10,
-    category: "Household",
+    mrp: 500,
   },
   {
     product: "Wheat Flour",
     quantity: 30,
-    category: "Flour",
+    mrp: 100,
   },
   {
     product: "Sunflower Oil",
     quantity: 20,
-    category: "Oil",
+    mrp: 200,
   },
   {
     product: "Sugar",
     quantity: 0,
-    category: "Grocery",
+    mrp: 50,
   },
 ];
 
@@ -31,8 +31,8 @@ export const columns = [
       "label": "Quantity"
     },
     {
-      "key": "category",
-      "label": "Category"
+      "key": "mrp",
+      "label": "mrp"
     }
   ];
 
