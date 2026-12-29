@@ -1,6 +1,6 @@
 export const ProductMaster =  [
     {
-      "fieldname": "productName",
+      "fieldname": "product",
       "label": "Product name",
       "showLabel" : true,
       "type": "text",

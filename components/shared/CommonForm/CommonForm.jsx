@@ -14,7 +14,7 @@ export default function CommonForm({ formJson, onClick, fieldData, OnChange }) {
             checked={Boolean(fieldData?.[field.fieldname])}
             id={fieldId}
             name={field.fieldname}
-            onChange={(e) => OnChange?.(field.fieldname, e.target.checked)}
+            onChange={(e) => OnChange?.(e, field, field.fieldname)}
             required={field.required}
             type="checkbox"
           />{" "}
@@ -57,7 +57,7 @@ export default function CommonForm({ formJson, onClick, fieldData, OnChange }) {
         <select
           id={fieldId}
           name={field.fieldname}
-          onChange={(e) => OnChange?.(field.fieldname, e.target.value)}
+          onChange={(e) => OnChange?.(e, field, field.fieldname)}
           required={field.required}
           value={fieldData?.[field.fieldname] ?? ""}
         >
@@ -74,7 +74,10 @@ export default function CommonForm({ formJson, onClick, fieldData, OnChange }) {
     }
 
     if (field.type === "button") {
-      return <input type="submit" value={field.label} />;
+      return <input type="submit" onClick={(e) => {
+        e.preventDefault();
+        onClick?.(field, fieldData);
+      }} value={field.label} />;
     }
 
     return (
@@ -83,7 +86,7 @@ export default function CommonForm({ formJson, onClick, fieldData, OnChange }) {
         name={field.fieldname}
         type={field.type || "text"}
         value={fieldData?.[field.fieldname] ?? ""}
-        onChange={(e) => OnChange?.(field.fieldname, e.target.value)}
+        onChange={(e) => OnChange?.(e, field, field.fieldname)}
         placeholder={field.placeholder}
         required={field.required}
       />
@@ -91,22 +94,12 @@ export default function CommonForm({ formJson, onClick, fieldData, OnChange }) {
   }
 
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        onClick?.(fieldData);
-      }}
-    >
+    <div>
       <div>
         {fields.map((field) => {
-          const showTopLabel =
-            field.showLabel &&
-            field.type !== "checkbox" &&
-            field.type !== "radio";
-
           return (
             <div key={field.fieldname} style={{ marginBottom: "1rem" }}>
-              {showTopLabel && (
+              {field.showLabel && (
                 <label htmlFor={`field-${field.fieldname}`}>
                   {field.label} :{" "}
                 </label>
@@ -116,6 +109,6 @@ export default function CommonForm({ formJson, onClick, fieldData, OnChange }) {
           );
         })}
       </div>
-    </form>
+    </div>
   );
 }

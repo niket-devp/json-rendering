@@ -2,24 +2,28 @@
 
 import { useState } from "react";
 import CommonForm from "../components/shared/CommonForm/CommonForm";
+import CommonTable from "../components/shared/CommonTable/CommonTable";
 import { ProductMaster } from "../commonjson/productMasterForm";
+import { data, columns } from "../commonjson/productTable";
 
 export default function Home() {
 
   const [submittedValues, setSubmittedValues] = useState<Record<string, string | number | boolean> | null>(null);
   const [productData, setProductData] = useState<Record<string, string | number | boolean>>({});
 
-  function handleClick(values: Record<string, string | number | boolean>) {
+  function handleClick(field: any, values: Record<string, string | number | boolean>) {
     setSubmittedValues(values);
   }
 
-  function handleChange(fieldName: string, value: string | number | boolean) {
+  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>, field: any, fieldName: string) {
+    const value = e.target instanceof HTMLInputElement && field.type === "checkbox"
+      ? e.target.checked
+      : e.target.value;
     setProductData((prevData) => ({
       ...prevData,
       [fieldName]: value,
     }));
   }
-
 
   return (
     <main>
@@ -36,6 +40,13 @@ export default function Home() {
       ) : (
         <p>content after submission</p>
       )}
+      <br />
+      <h2>PRODUCT TABLE</h2>
+      <br />
+      <CommonTable 
+        data={data} 
+        columns={columns} 
+      />
     </main>
   );
 }
