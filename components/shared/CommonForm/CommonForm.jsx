@@ -1,6 +1,6 @@
 "use client";
-
-export default function CommonForm({ formJson, onClick, fieldData, OnChange, tableData, OnTableChange }) {
+import ProductSearch from "../ProductSearch/ProductSearch";
+export default function CommonForm({ formJson, onClick, fieldData, onFormChange, tableData, dropDownData, onTableChange }) {
   const fields = formJson || [];
 
   function renderField(field) {
@@ -14,7 +14,7 @@ export default function CommonForm({ formJson, onClick, fieldData, OnChange, tab
             checked={Boolean(fieldData?.[field.fieldname])}
             id={fieldId}
             name={field.fieldname}
-            onChange={(e) => OnChange?.(e, field, field.fieldname)}
+            onChange={(e) => onFormChange?.(e, field, field.fieldname)}
             required={field.required}
             type="checkbox"
           />{" "}
@@ -39,7 +39,7 @@ export default function CommonForm({ formJson, onClick, fieldData, OnChange, tab
                   checked={fieldData?.[field.fieldname] === option.value}
                   id={optionId}
                   name={field.fieldname}
-                  onChange={(e) => OnChange?.(e, field, field.fieldname)}
+                  onChange={(e) => onFormChange?.(e, field, field.fieldname)}
                   required={field.required}
                   type="radio"
                   value={option.value}
@@ -57,7 +57,7 @@ export default function CommonForm({ formJson, onClick, fieldData, OnChange, tab
         <select
           id={fieldId}
           name={field.fieldname}
-          onChange={(e) => OnChange?.(e, field, field.fieldname)}
+          onChange={(e) => onFormChange?.(e, field, field.fieldname)}
           required={field.required}
           value={fieldData?.[field.fieldname] ?? ""}
         >
@@ -86,7 +86,7 @@ export default function CommonForm({ formJson, onClick, fieldData, OnChange, tab
         name={field.fieldname}
         type={field.type || "text"}
         value={fieldData?.[field.fieldname] ?? ""}
-        onChange={(e) => OnChange?.(e, field, field.fieldname)}
+        onChange={(e) => onFormChange?.(e, field, field.fieldname)}
         placeholder={field.placeholder}
         required={field.required}
       />
@@ -96,21 +96,37 @@ export default function CommonForm({ formJson, onClick, fieldData, OnChange, tab
   return (
     <div>
     
-      <div>
+      <div style={{ width: "fit-content", height: "fit-content", borderWidth: "2px",borderStyle: "solid",borderColor: "white", padding: "10px", marginBottom: "20px" }}>
         {tableData.map((row) => (
-          <div style={{ display: "flex" }}>
-              {row.map((cell) => (
-                <div style={{borderColor: "white",  borderWidth: "1px",borderStyle: "solid"}}>
-                    <input 
-                        type="text"
-                        placeholder={cell.key}
-                    />
+          
+          <div key={row[0].key} style={{ display: "flex" }}>
+              {row.map((cell, cellIndex) => (
+                <div key={cellIndex} style={{borderColor: "white",  borderWidth: "1px",borderStyle: "solid"}}>
+                    {(cellIndex != 0)?
+                      <div>                       
+                        {
+                          (cellIndex == 1) ? (
+                            <ProductSearch
+                              products={dropDownData}
+                              value={cell.product}
+                              onSelect={(value) => onTableChange("addData", row[0].key,"product",value)}
+                            />
+                          ) 
+                          :
+                            <input type="text" onChange={(e)=>onTableChange("addData", row[0].key, Object.keys(cell)[0], e.target.value)}/>
+                        }
+                      </div>
+                    :null
+                    }
                 </div>
               ))}
+              <input type="button" onClick={()=>onTableChange("remove",row[0].key)} value={`X${row[0].key}`}/>
           </div>
         ))}
+        
+        <input type="button" onClick={()=>onTableChange("addLine")} value="Add Line"/>
       </div>
-      <div>
+      <div style={{ width: "fit-content", height: "fit-content", borderWidth: "2px",borderStyle: "solid",borderColor: "white", padding: "10px", marginBottom: "20px" }}>
         {fields.map((field) => {
           return (
             <div key={field.fieldname} style={{ marginBottom: "1rem" }}>

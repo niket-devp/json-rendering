@@ -29,6 +29,7 @@ export default function CommonTable({data, columns, filter, quantityFilter,onFil
                             value={quantityFilter.filter_value}
                             onChange={(e) => onFilterChange(e, "filter_value")}
                         >
+                            <option>- Select Quantity Filter</option>
                             {filter.options.map((option) => (
                                 <option key={option.value} value={option.value}>
                                     {option.label}

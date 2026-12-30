@@ -49,4 +49,5 @@ export const columns = [
         { "label": "Out of stock", "value": "out-of-stock" },
         { "label": "below threshold", "value": "below threshold" }
       ]
-}
+  }
+  
