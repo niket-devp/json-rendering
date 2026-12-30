@@ -98,33 +98,31 @@ export default function CommonForm({ formJson, onClick, fieldData, onFormChange,
     
       <div style={{ width: "fit-content", height: "fit-content", borderWidth: "2px",borderStyle: "solid",borderColor: "white", padding: "10px", marginBottom: "20px" }}>
         {tableData.map((row) => (
-          
-          <div key={row[0].key} style={{ display: "flex" }}>
-              {row.map((cell, cellIndex) => (
-                <div key={cellIndex} style={{borderColor: "white",  borderWidth: "1px",borderStyle: "solid"}}>
-                    {(cellIndex != 0)?
-                      <div>                       
-                        {
-                          (cellIndex == 1) ? (
-                            <ProductSearch
-                              products={dropDownData}
-                              value={cell.product}
-                              onSelect={(value) => onTableChange("addData", row[0].key,"product",value)}
-                            />
-                          ) 
-                          :
-                            <input type="text" onChange={(e)=>onTableChange("addData", row[0].key, Object.keys(cell)[0], e.target.value)}/>
-                        }
-                      </div>
-                    :null
-                    }
-                </div>
-              ))}
-              <input type="button" onClick={()=>onTableChange("remove",row[0].key)} value={`X${row[0].key}`}/>
+          <div key={row.key} style={{ display: "flex" }}>
+              {Object.keys(row).map((colKey) => {
+                if (colKey === "key") {
+                  return null;
+                }
+
+                return (
+                  <div key={colKey} style={{borderColor: "white", borderWidth: "1px", borderStyle: "solid"}}>
+                    {colKey === "product" ? (
+                      <ProductSearch
+                        products={dropDownData}
+                        value={row.product}
+                        onSelect={(value) => onTableChange("addData", row.key, "product", value)}
+                      />
+                    ) : (
+                      <input type="text" value={row[colKey]} onChange={(e) => onTableChange("addData", row.key, colKey, e.target.value)} />
+                    )}
+                  </div>
+                );
+              })}
+              <input type="button" onClick={() => onTableChange("remove", row.key)} value={`X${row.key}`}/>
           </div>
         ))}
         
-        <input type="button" onClick={()=>onTableChange("addLine")} value="Add Line"/>
+        <input type="button" onClick={() => onTableChange("addLine")} value="Add Line"/>
       </div>
       <div style={{ width: "fit-content", height: "fit-content", borderWidth: "2px",borderStyle: "solid",borderColor: "white", padding: "10px", marginBottom: "20px" }}>
         {fields.map((field) => {

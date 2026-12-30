@@ -11,25 +11,24 @@ export default function Home() {
   const [submittedValues, setSubmittedValues] = useState<Record<string, string | number | boolean> | null>(null);
   const [productData, setProductData] = useState<Record<string, string | number | boolean>>({});
   const [quantityFilter, setQuantityFilter] = useState<Record<string, string | number | boolean>>({});
-  const [table, setTable] = useState<Record<string, string | number | boolean>[][]>([
-    [{key : 1}, {product: ""}, {quantity : ""}, {mrp : 0}],
-    [{key : 2}, {product: ""}, {quantity : ""}, {mrp : 0}],
-    [{key : 3}, {product: ""}, {quantity : ""}, {mrp : 0}]
+  const [table, setTable] = useState<Record<string, string | number | boolean>[]>([
+    { key: 1, product: "", quantity: "", mrp: 0 },
+    { key: 2, product: "", quantity: "", mrp: 0 },
+    { key: 3, product: "", quantity: "", mrp: 0 }
   ]);
   const dropDownData = data.map((row) => row.product);
 
   function handleTableChange(action: "addLine" | "remove" | "addData", rowIndex?: number, key?: string, value?: string | number) {
-    setTable((prev): Record<string, string | number | boolean>[][] => {
+    setTable((prev): Record<string, string | number | boolean>[] => {
       if (action === "addLine") {
-        return [...prev, [{ key: Date.now() }, { product: "" }, { quantity: "" }, { mrp: 0 }]];
+        return [...prev, { key: Date.now(), product: "", quantity: "", mrp: 0 }];
       }
 
       if (action === "remove") {
-        if(prev.length == 1){
-          prev = prev.filter((row) => row[0].key !== rowIndex);
-          return [...prev, [{ key: Date.now() }, { product: "" }, { quantity: "" }, { mrp: 0 }]];
+        if (prev.length === 1) {
+          return [{ key: Date.now(), product: "", quantity: "", mrp: 0 }];
         }
-        return prev.filter((row) => row[0].key !== rowIndex);
+        return prev.filter((row) => row.key !== rowIndex);
       }
 
       if (action === "addData") {
@@ -37,18 +36,18 @@ export default function Home() {
           return prev;
         }
 
-        return prev.map((row, index) => {
-          if (row[0].key !== rowIndex && index !== rowIndex) {
+        return prev.map((row) => {
+          if (row.key !== rowIndex) {
             return row;
           }
           if (key === "product") {
-            return [row[0], { product: value }, row[2], row[3]];
+            return { ...row, product: value };
           }
           if (key === "quantity") {
-            return [row[0], row[1], { quantity: value }, row[3]];
+            return { ...row, quantity: value };
           }
           if (key === "mrp") {
-            return [row[0], row[1], row[2], { mrp: value }];
+            return { ...row, mrp: value };
           }
           return row;
         });
@@ -119,4 +118,4 @@ export default function Home() {
       </div>
     </main>
   );
-}
+} 
