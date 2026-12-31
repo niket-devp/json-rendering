@@ -80,6 +80,27 @@ export default function CommonForm({ formJson, onClick, fieldData, onFormChange,
       }} value={field.label} />;
     }
 
+    if (field.type === "tabs"){
+      return (
+        <div style={{display : "flex"}}>
+          {field.child.map((tab, index) => (
+            <div key={tab.fieldname}>
+              <h3>{tab.label}</h3>
+                  <CommonForm
+                    key={index}
+                    formJson={tab.child} 
+                    onClick={onClick} 
+                    fieldData={fieldData}
+                    onFormChange={onFormChange}
+                    tableData={tableData}
+                    dropDownData={dropDownData}
+                    onTableChange={onTableChange}
+                />    
+            </div>
+          ))}
+        </div>
+      );
+    }
     return (
       <input
         id={fieldId}
@@ -96,7 +117,8 @@ export default function CommonForm({ formJson, onClick, fieldData, onFormChange,
   return (
     <div>
     
-      <div style={{ width: "fit-content", height: "fit-content", borderWidth: "2px",borderStyle: "solid",borderColor: "white", padding: "10px", marginBottom: "20px" }}>
+      {/* 3*3 grid */}
+      {/* <div style={{ width: "fit-content", height: "fit-content", borderWidth: "2px",borderStyle: "solid",borderColor: "white", padding: "10px", marginBottom: "20px" }}>
         {tableData.map((row) => (
           <div key={row.key} style={{ display: "flex" }}>
               {Object.keys(row).map((colKey) => {
@@ -123,7 +145,9 @@ export default function CommonForm({ formJson, onClick, fieldData, onFormChange,
         ))}
         
         <input type="button" onClick={() => onTableChange("addLine")} value="Add Line"/>
-      </div>
+      </div> */}
+
+      {/* commonform (nested) */}
       <div style={{ width: "fit-content", height: "fit-content", borderWidth: "2px",borderStyle: "solid",borderColor: "white", padding: "10px", marginBottom: "20px" }}>
         {fields.map((field) => {
           return (

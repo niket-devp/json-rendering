@@ -82,29 +82,31 @@ export default function Home() {
 
   return (
     <main style={{display : "flex"}}>
+      {/* common form */}
       <div style={{ width: "fit-content", height: "fit-content", borderWidth: "2px",borderStyle: "solid",borderColor: "white", padding: "10px", marginBottom: "20px" }}>
         <CommonForm 
-        formJson={ProductMaster} 
-        onClick={handleClick} 
-        fieldData={productData}
-        onFormChange={handleChange}
-        tableData={table}
-        dropDownData={dropDownData}
-        onTableChange={handleTableChange}
-      />
-      <h2>table values</h2>
-      <pre>{JSON.stringify(table, null, 2)}</pre>
-      
-      
-      <h2>FILLED VALUES</h2>
-      {submittedValues ? (
-        <pre>{JSON.stringify(submittedValues, null, 2)}</pre>
-      ) : (
-        <p>content after submission</p>
-      )}
-      <br />
+          formJson={ProductMaster} 
+          onClick={handleClick} 
+          fieldData={productData}
+          onFormChange={handleChange}
+          tableData={table}
+          dropDownData={dropDownData}
+          onTableChange={handleTableChange}
+        />
+        {/* <h2>table values</h2> */}
+        {/* <pre>{JSON.stringify(table, null, 2)}</pre> */}
+        
+        
+        <h2>FILLED VALUES</h2>
+        {submittedValues ? (
+          <pre>{JSON.stringify(submittedValues, null, 2)}</pre>
+        ) : (
+          <p>content after submission</p>
+        )}
+        <br />
       </div>
 
+      {/* common table */}
       <div style={{ width: "fit-content", height: "fit-content", borderWidth: "2px",borderStyle: "solid",borderColor: "white", padding: "10px", marginBottom: "20px" }}>
         <h2>PRODUCT TABLE</h2>
         <br />
