@@ -1,21 +1,39 @@
 "use client";
 import ProductSearch from "../ProductSearch/ProductSearch";
-export default function CommonForm({ formJson, onClick, fieldData, onFormChange, tableData, dropDownData, onTableChange }) {
+export default function CommonForm({ formJson, onClick, fieldData, onFormChange, tableData, dropDownData, onTableChange, bodyClassname = "" }) {
   const fields = formJson || [];
 
   function renderField(field) {
-    const fieldId = `field-${field.fieldname}`;
+    const name = field.fieldname || field.fieldName;
+    const type = field.type || field.fieldType;
+    const required = field.required ?? field.isRequired;
+    const fieldId = `field-${name}`;
     const options = field.options || [];
 
-    if (field.type === "checkbox") {
+    if (field.sectionType === "body") {
+      return (
+        <CommonForm
+          formJson={field.child}
+          onClick={onClick}
+          fieldData={fieldData}
+          onFormChange={onFormChange}
+          tableData={tableData}
+          dropDownData={dropDownData}
+          onTableChange={onTableChange}
+          bodyClassname={field.bodyClassname}
+        />
+      );
+    }
+
+    if (type === "checkbox") {
       return (
         <label htmlFor={fieldId}>
           <input
-            checked={Boolean(fieldData?.[field.fieldname])}
+            checked={Boolean(fieldData?.[name])}
             id={fieldId}
-            name={field.fieldname}
-            onChange={(e) => onFormChange?.(e, field, field.fieldname)}
-            required={field.required}
+            name={name}
+            onChange={(e) => onFormChange?.(e, field, name)}
+            required={required}
             type="checkbox"
           />{" "}
           <span>{field.label}</span>
@@ -23,7 +41,7 @@ export default function CommonForm({ formJson, onClick, fieldData, onFormChange,
       );
     }
 
-    if (field.type === "radio") {
+    if (type === "radio") {
       return (
         <fieldset>
           <legend>{field.label}</legend>
@@ -36,11 +54,11 @@ export default function CommonForm({ formJson, onClick, fieldData, onFormChange,
                 style={{ marginRight: "1rem" }}
               >
                 <input
-                  checked={fieldData?.[field.fieldname] === option.value}
+                  checked={fieldData?.[name] === option.value}
                   id={optionId}
-                  name={field.fieldname}
-                  onChange={(e) => onFormChange?.(e, field, field.fieldname)}
-                  required={field.required}
+                  name={name}
+                  onChange={(e) => onFormChange?.(e, field, name)}
+                  required={required}
                   type="radio"
                   value={option.value}
                 />{" "}
@@ -52,14 +70,14 @@ export default function CommonForm({ formJson, onClick, fieldData, onFormChange,
       );
     }
 
-    if (field.type === "select" || field.type === "dropdown") {
+    if (type === "select" || type === "dropdown") {
       return (
         <select
           id={fieldId}
-          name={field.fieldname}
-          onChange={(e) => onFormChange?.(e, field, field.fieldname)}
-          required={field.required}
-          value={fieldData?.[field.fieldname] ?? ""}
+          name={name}
+          onChange={(e) => onFormChange?.(e, field, name)}
+          required={required}
+          value={fieldData?.[name] ?? ""}
         >
           <option value="" disabled>
             {field.placeholder || "Choose an option"}
@@ -73,43 +91,56 @@ export default function CommonForm({ formJson, onClick, fieldData, onFormChange,
       );
     }
 
-    if (field.type === "button") {
+    if (type === "button") {
       return <input type="submit" onClick={(e) => {
         e.preventDefault();
         onClick?.(field, fieldData);
       }} value={field.label} />;
     }
 
-    if (field.type === "tabs"){
+    if (type === "tabs") {
+      const tabs = field.child || [];
+      const activeTabName = fieldData?.tab || tabs[0]?.fieldname;
+      const activeTab = tabs.find((tab) => tab.fieldname === activeTabName) || tabs[0];
+
       return (
-        <div style={{display : "flex"}}>
-          {field.child.map((tab, index) => (
-            <div key={tab.fieldname}>
-              <h3>{tab.label}</h3>
-                  <CommonForm
-                    key={index}
-                    formJson={tab.child} 
-                    onClick={onClick} 
-                    fieldData={fieldData}
-                    onFormChange={onFormChange}
-                    tableData={tableData}
-                    dropDownData={dropDownData}
-                    onTableChange={onTableChange}
-                />    
-            </div>
-          ))}
+        <div>
+          <div style={{ display: "flex", gap: "8px"}}>
+            {tabs.map((tab) => (
+              <button key={tab.fieldname} type="button" 
+                onClick={() => onFormChange?.({ target: { value: tab.fieldname } }, tab, "tab") }
+                style={{ border: "1px solid white" }}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          {activeTab && (
+            <CommonForm
+              key={activeTab.fieldname}
+              formJson={activeTab.child}
+              onClick={onClick}
+              fieldData={fieldData?.[activeTab.fieldname] || {}}
+              onFormChange={(e, childField, childFieldName) => onFormChange?.(e, childField, childFieldName, activeTab.fieldname)}
+              tableData={tableData}
+              dropDownData={dropDownData}
+              onTableChange={onTableChange}
+            />
+          )}
         </div>
       );
     }
+
+    const inputType = type === "input" ? field.inputType || "text" : type || "text";
     return (
       <input
         id={fieldId}
-        name={field.fieldname}
-        type={field.type || "text"}
-        value={fieldData?.[field.fieldname] ?? ""}
-        onChange={(e) => onFormChange?.(e, field, field.fieldname)}
+        name={name}
+        type={inputType}
+        value={fieldData?.[name] ?? ""}
+        onChange={(e) => onFormChange?.(e, field, name)}
         placeholder={field.placeholder}
-        required={field.required}
+        required={required}
       />
     );
   }
@@ -148,12 +179,15 @@ export default function CommonForm({ formJson, onClick, fieldData, onFormChange,
       </div> */}
 
       {/* commonform (nested) */}
-      <div style={{ width: "fit-content", height: "fit-content", borderWidth: "2px",borderStyle: "solid",borderColor: "white", padding: "10px", marginBottom: "20px" }}>
-        {fields.map((field) => {
+      <div className={bodyClassname} style={{ width: "fit-content", height: "fit-content", borderWidth: "2px",borderStyle: "solid",borderColor: "white", padding: "10px", marginBottom: "20px" }}>
+        {fields.map((field, index) => {
+          const name = field.fieldname || field.fieldName;
+          const showLabel = field.showLabel ?? (field.sectionType !== "body" && field.type !== "button" && Boolean(field.label));
+
           return (
-            <div key={field.fieldname} style={{ marginBottom: "1rem" }}>
-              {field.showLabel && (
-                <label htmlFor={`field-${field.fieldname}`}>
+            <div key={name || index} style={{ marginBottom: "1rem" }}>
+              {showLabel && (
+                <label htmlFor={`field-${name}`}>
                   {field.label} :{" "}
                 </label>
               )}

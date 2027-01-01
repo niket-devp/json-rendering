@@ -8,8 +8,14 @@ import { data, columns, filter } from "../commonjson/productTable";
 
 export default function Home() {
 
-  const [submittedValues, setSubmittedValues] = useState<Record<string, string | number | boolean> | null>(null);
-  const [productData, setProductData] = useState<Record<string, string | number | boolean>>({});
+  const tabsField = ProductMaster.find((item) => "type" in item && item.type === "tabs");
+  const defaultTab =
+    tabsField && "child" in tabsField && tabsField.child?.[0] && "fieldname" in tabsField.child[0]
+      ? tabsField.child[0].fieldname
+      : "";
+
+  const [submittedValues, setSubmittedValues] = useState<Record<string, string | number | boolean | Record<string, string | number | boolean>> | null>(null);
+  const [productData, setProductData] = useState<Record<string, string | number | boolean | Record<string, string | number | boolean>>>( defaultTab ? { tab: defaultTab } : {} );
   const [quantityFilter, setQuantityFilter] = useState<Record<string, string | number | boolean>>({});
   const [table, setTable] = useState<Record<string, string | number | boolean>[]>([
     { key: 1, product: "", quantity: "", mrp: 0 },
@@ -57,19 +63,26 @@ export default function Home() {
     });
   }
 
-  function handleClick(field: any, values: Record<string, string | number | boolean>) {
+  function handleClick(field: any, values: Record<string, string | number | boolean | Record<string, string | number | boolean>>) {
     setSubmittedValues(values);
   }
 
-  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>, field: any, fieldName: string) {
-    // const value = e.target instanceof HTMLInputElement && field.type === "checkbox"
-    //   ? e.target.checked
-    //   : e.target.value;
-    const value = e.target.value
-    setProductData((prevData) => ({
-      ...prevData,
-      [fieldName]: value,
-    }));
+  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>, field: any, fieldName: string, tabName?: string) {
+    const value = e.target.value;
+    if (tabName) {
+      setProductData((prevData) => ({
+        ...prevData,
+        [tabName]: {
+          ...(typeof prevData[tabName] === "object" && prevData[tabName] !== null ? prevData[tabName] : {}),
+          [fieldName]: value,
+        },
+      }));
+    } else {
+      setProductData((prevData) => ({
+        ...prevData,
+        [fieldName]: value,
+      }));
+    }
   }
 
   function handleFilterChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>, filter_value: string) {

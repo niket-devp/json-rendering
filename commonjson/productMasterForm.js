@@ -1,19 +1,46 @@
 export const ProductMaster = [
   {
-    fieldname: "product",
-    label: "Product name",
-    showLabel: true,
-    type: "text",
-    placeholder: "Enter product name",
-    required: true
-  },
-  {
-    fieldname: "quantity",
-    label: "Quantity",
-    showLabel: true,
-    type: "number",
-    placeholder: "0",
-    required: true
+    sectionType: "body",
+    bodyClassname: "flex flex-wrap gap-4",
+    child: [
+      {
+        label: "Product Name",
+        isRequired: true,
+        fieldType: "input",
+        fieldName: "product_name",
+        validation : function(data){
+          return{
+            isValid : data ? true : false ,
+            message: "Product Name is required",
+          }
+        }
+      },
+      {
+        label: "Quantity",
+        isRequired: true,
+        fieldType: "input",
+        inputType: "number",
+        fieldName: "quantity",
+      },
+      {
+        label: "Category",
+        isRequired: true,
+        fieldType: "select",
+        fieldName: "category",
+        options: [
+          { label: "Grocery", value: "grocery" },
+          { label: "Dairy", value: "dairy" },
+          { label: "Snacks", value: "snacks" },
+        ],
+      },
+      {
+        label: "Price",
+        isRequired: true,
+        fieldType: "input",
+        inputType: "number",
+        fieldName: "price",
+      },
+    ],
   },
   {
     fieldname: "mrp",
