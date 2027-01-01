@@ -26,7 +26,7 @@ export default function CommonTable({data, columns, filter, quantityFilter,onFil
                         <h3>Quantity Filter</h3>
 
                         <select
-                            value={quantityFilter.filter_value}
+                            value={quantityFilter.filter_value ?? ""}
                             onChange={(e) => onFilterChange(e, "filter_value")}
                         >
                             <option>- Select Quantity Filter</option>

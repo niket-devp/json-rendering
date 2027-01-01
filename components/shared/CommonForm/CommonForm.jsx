@@ -1,6 +1,6 @@
 "use client";
 import ProductSearch from "../ProductSearch/ProductSearch";
-export default function CommonForm({ formJson, onClick, fieldData, onFormChange, tableData, dropDownData, onTableChange, bodyClassname = "" }) {
+export default function CommonForm({ formJson, onClick, fieldData, onFormChange, tableData, dropDownData, onTableChange, bodyClassname = "", errors = {} }) {
   const fields = formJson || [];
 
   function renderField(field) {
@@ -21,6 +21,7 @@ export default function CommonForm({ formJson, onClick, fieldData, onFormChange,
           dropDownData={dropDownData}
           onTableChange={onTableChange}
           bodyClassname={field.bodyClassname}
+          errors={errors}
         />
       );
     }
@@ -106,14 +107,18 @@ export default function CommonForm({ formJson, onClick, fieldData, onFormChange,
       return (
         <div>
           <div style={{ display: "flex", gap: "8px"}}>
-            {tabs.map((tab) => (
-              <button key={tab.fieldname} type="button" 
-                onClick={() => onFormChange?.({ target: { value: tab.fieldname } }, tab, "tab") }
-                style={{ border: "1px solid white" }}
-              >
-                {tab.label}
-              </button>
-            ))}
+            {tabs.map((tab) => {
+              const tabHasError = Object.values(errors?.[tab.fieldname] || {}).some(Boolean);
+              return (
+                <button key={tab.fieldname} type="button" 
+                  onClick={() => onFormChange?.({ target: { value: tab.fieldname } }, tab, "tab") }
+                  style={{ border: "1px solid white" }}
+                >
+                  {tab.label}
+                  {tabHasError && <span style={{ color: "red" }}> *</span>}
+                </button>
+              );
+            })}
           </div>
           {activeTab && (
             <CommonForm
@@ -125,6 +130,7 @@ export default function CommonForm({ formJson, onClick, fieldData, onFormChange,
               tableData={tableData}
               dropDownData={dropDownData}
               onTableChange={onTableChange}
+              errors={errors?.[activeTab.fieldname] || {}}
             />
           )}
         </div>
@@ -192,6 +198,11 @@ export default function CommonForm({ formJson, onClick, fieldData, onFormChange,
                 </label>
               )}
               {renderField(field)}
+              {typeof errors?.[name] === "string" && errors[name] && (
+                <p style={{ color: "red", fontSize: "12px", margin: "4px 0 0" }}>
+                  {errors[name]}
+                </p>
+              )}
             </div>
           );
         })}

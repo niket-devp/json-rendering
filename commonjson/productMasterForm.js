@@ -21,6 +21,13 @@ export const ProductMaster = [
         fieldType: "input",
         inputType: "number",
         fieldName: "quantity",
+        validation: function (data) {
+          const isValid = data !== undefined && data !== "" && Number(data) > 0;
+          return {
+            isValid,
+            message: "Quantity must be greater than 0",
+          };
+        },
       },
       {
         label: "Category",
@@ -32,6 +39,12 @@ export const ProductMaster = [
           { label: "Dairy", value: "dairy" },
           { label: "Snacks", value: "snacks" },
         ],
+        validation: function (data) {
+          return {
+            isValid: Boolean(data),
+            message: "Category is required",
+          };
+        },
       },
       {
         label: "Price",
@@ -39,6 +52,13 @@ export const ProductMaster = [
         fieldType: "input",
         inputType: "number",
         fieldName: "price",
+        validation: function (data) {
+          const isValid = data !== undefined && data !== "" && Number(data) > 0;
+          return {
+            isValid,
+            message: "Price must be greater than 0",
+          };
+        },
       },
     ],
   },
@@ -53,7 +73,13 @@ export const ProductMaster = [
       { label: "healthcare", value: "healthcare" },
       { label: "household", value: "household" },
       { label: "kitchenware", value: "kitchenware" }
-    ]
+    ],
+    validation: function (data) {
+      return {
+        isValid: Boolean(data),
+        message: "MRP is required",
+      };
+    },
   },
   {
     fieldname: "availability",
@@ -66,7 +92,13 @@ export const ProductMaster = [
       { label: "In stock", value: "in-stock" },
       { label: "Coming soon", value: "coming-soon" },
       { label: "Discontinued", value: "discontinued" }
-    ]
+    ],
+    validation: function (data) {
+      return {
+        isValid: Boolean(data),
+        message: "Availability is required",
+      };
+    },
   },
   {
     fieldname: "featured",
@@ -93,7 +125,13 @@ export const ProductMaster = [
             showLabel: true,
             type: "text",
             placeholder: "Enter product description",
-            required: true
+            required: true,
+            validation: function (data) {
+              return {
+                isValid: Boolean(data && String(data).trim()),
+                message: "Product Description is required",
+              };
+            },
           },
           {
             fieldname: "brand",
@@ -116,7 +154,19 @@ export const ProductMaster = [
             showLabel: true,
             type: "text",
             placeholder: "Enter selling price",
-            required: true
+            required: true,
+            validation: function (data) {
+              const num = Number(data);
+              const isValid =
+                data !== undefined &&
+                String(data).trim() !== "" &&
+                !Number.isNaN(num) &&
+                num > 0;
+              return {
+                isValid,
+                message: "Selling Price must be a valid number greater than 0",
+              };
+            },
           },
           {
             fieldname: "discount",
@@ -124,7 +174,18 @@ export const ProductMaster = [
             showLabel: true,
             type: "text",
             placeholder: "Enter discount",
-            required: false
+            required: false,
+            validation: function (data) {
+              if (data === undefined || String(data).trim() === "") {
+                return { isValid: true, message: "" };
+              }
+              const num = Number(data);
+              const isValid = !Number.isNaN(num) && num >= 0 && num <= 100;
+              return {
+                isValid,
+                message: "Discount must be between 0 and 100",
+              };
+            },
           }
         ]
       },
@@ -139,7 +200,15 @@ export const ProductMaster = [
             showLabel: true,
             type: "number",
             placeholder: "Enter minimum stock",
-            required: true
+            required: true,
+            validation: function (data) {
+              const isValid =
+                data !== undefined && data !== "" && Number(data) >= 0;
+              return {
+                isValid,
+                message: "Minimum Stock must be 0 or greater",
+              };
+            },
           },
           {
             fieldname: "maximumStock",
@@ -147,7 +216,17 @@ export const ProductMaster = [
             showLabel: true,
             type: "number",
             placeholder: "Enter maximum stock",
-            required: false
+            required: false,
+            validation: function (data) {
+              if (data === undefined || data === "") {
+                return { isValid: true, message: "" };
+              }
+              const isValid = Number(data) >= 0;
+              return {
+                isValid, 
+                message: "Maximum Stock must be 0 or greater",
+              };
+            },
           }
         ]
       }
@@ -157,7 +236,6 @@ export const ProductMaster = [
     fieldname: "addProductButton",
     label: "Add Product",
     showLabel: false,
-    type: "button",
-    label: "Add Product"
+    type: "button"
   },
 ];

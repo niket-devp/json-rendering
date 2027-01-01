@@ -6,16 +6,29 @@ import CommonTable from "../components/shared/CommonTable/CommonTable";
 import { ProductMaster } from "../commonjson/productMasterForm";
 import { data, columns, filter } from "../commonjson/productTable";
 
+type ValidationResult = { isValid: boolean; message: string };
+type FormField = {
+  fieldname?: string;
+  fieldName?: string;
+  type?: string;
+  sectionType?: string;
+  child?: FormField[];
+  validation?: (data: unknown) => ValidationResult;
+};
+type FormDataMap = Record<string, string | number | boolean | Record<string, string | number | boolean>>;
+type ErrorMap = Record<string, string | Record<string, string>>;
+
 export default function Home() {
 
   const tabsField = ProductMaster.find((item) => "type" in item && item.type === "tabs");
-  const defaultTab =
-    tabsField && "child" in tabsField && tabsField.child?.[0] && "fieldname" in tabsField.child[0]
+  const defaultTab = tabsField && "child" in tabsField && Array.isArray(tabsField.child) && tabsField.child[0] && "fieldname" in tabsField.child[0] &&
+    typeof tabsField.child[0].fieldname === "string"
       ? tabsField.child[0].fieldname
       : "";
 
-  const [submittedValues, setSubmittedValues] = useState<Record<string, string | number | boolean | Record<string, string | number | boolean>> | null>(null);
-  const [productData, setProductData] = useState<Record<string, string | number | boolean | Record<string, string | number | boolean>>>( defaultTab ? { tab: defaultTab } : {} );
+  const [submittedValues, setSubmittedValues] = useState<FormDataMap | null>(null);
+  const [productData, setProductData] = useState<FormDataMap>( defaultTab ? { tab: defaultTab } : {} );
+  const [errors, setErrors] = useState<ErrorMap>({});
   const [quantityFilter, setQuantityFilter] = useState<Record<string, string | number | boolean>>({});
   const [table, setTable] = useState<Record<string, string | number | boolean>[]>([
     { key: 1, product: "", quantity: "", mrp: 0 },
@@ -63,12 +76,52 @@ export default function Home() {
     });
   }
 
-  function handleClick(field: any, values: Record<string, string | number | boolean | Record<string, string | number | boolean>>) {
+  function validateAll(fieldsList: FormField[], data: FormDataMap) {
+    const newErrors: ErrorMap = {};
+    let hasError = false;
+
+    for (const field of fieldsList) {
+      const name = field.fieldname || field.fieldName;
+
+      if (field.sectionType === "body") {
+        const bodyResult = validateAll(field.child || [], data);
+        Object.assign(newErrors, bodyResult.newErrors);
+        if (bodyResult.hasError) hasError = true;
+      } else if (field.type === "tabs") {
+        for (const tab of field.child || []) {
+          const tabKey = tab.fieldname || "";
+          const tabData = typeof data?.[tabKey] === "object" && data?.[tabKey] !== null ? (data[tabKey] as FormDataMap) : {};
+          const tabResult = validateAll(tab.child || [], tabData);
+          newErrors[tabKey] = tabResult.newErrors as Record<string, string>;
+          if (tabResult.hasError) hasError = true;
+        }
+      } else if (field.validation && name) {
+        const res = field.validation(data?.[name]);
+        if (!res.isValid) {
+          newErrors[name] = res.message;
+          hasError = true;
+        }
+      }
+    }
+
+    return { newErrors, hasError };
+  }
+
+  function handleClick(_field: unknown, values: FormDataMap) {
+    const { newErrors, hasError } = validateAll(ProductMaster as FormField[], values);
+    setErrors(newErrors);
+    if (hasError) {
+      setSubmittedValues(null);
+      return;
+    }
     setSubmittedValues(values);
   }
 
-  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>, field: any, fieldName: string, tabName?: string) {
-    const value = e.target.value;
+  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>, field: FormField, fieldName: string, tabName?: string) {
+    const value = e.target instanceof HTMLInputElement && e.target.type === "checkbox"
+                  ? e.target.checked
+                  : e.target.value;
+
     if (tabName) {
       setProductData((prevData) => ({
         ...prevData,
@@ -83,13 +136,32 @@ export default function Home() {
         [fieldName]: value,
       }));
     }
+
+    if (field?.validation) {
+      const result = field.validation(value);
+      const errorMsg = result.isValid ? "" : result.message;
+      if (tabName) {
+        setErrors((prevErrors) => ({
+          ...prevErrors,
+          [tabName]: {
+            ...(typeof prevErrors[tabName] === "object" && prevErrors[tabName] !== null ? prevErrors[tabName] : {}),
+            [fieldName]: errorMsg,
+          },
+        }));
+      } else {
+        setErrors((prevErrors) => ({
+          ...prevErrors,
+          [fieldName]: errorMsg,
+        }));
+      }
+    }
   }
 
   function handleFilterChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>, filter_value: string) {
     const value = e.target.value;
     setQuantityFilter((prevFilter) => ({
       ...prevFilter,
-      [filter_value]: e.target.value,
+      [filter_value]: value,
     }));
   }
 
@@ -105,6 +177,7 @@ export default function Home() {
           tableData={table}
           dropDownData={dropDownData}
           onTableChange={handleTableChange}
+          errors={errors}
         />
         {/* <h2>table values</h2> */}
         {/* <pre>{JSON.stringify(table, null, 2)}</pre> */}
